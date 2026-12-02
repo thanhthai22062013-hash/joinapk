@@ -1,0 +1,94 @@
+name: Build RobloxJoiner APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build and verify Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        shell: bash
+        run: |
+          set -eu
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install Gradle 8.7
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.7'
+
+      - name: Test Private Server link parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .ci-test
+          javac -d .ci-test \
+            app/src/main/java/com/robloxjoiner/mobile/ServerLinkParser.java \
+            tests/ServerLinkParserTest.java
+          java -cp .ci-test ServerLinkParserTest
+
+      - name: Build debug APK
+        shell: bash
+        run: gradle --no-daemon --stacktrace clean :app:assembleDebug
+
+      - name: Verify APK package and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          unzip -t "$APK"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$SDK_ROOT"
+          "$SDK_ROOT/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          "$SDK_ROOT/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.robloxjoiner.mobile'"
+          sha256sum "$APK" > app-debug.apk.sha256
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RobloxJoiner-APK
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish direct APK download
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="robloxjoiner-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" \
+            app/build/outputs/apk/debug/app-debug.apk#RobloxJoiner.apk \
+            app-debug.apk.sha256#RobloxJoiner.apk.sha256 \
+            --title "RobloxJoiner Mobile build ${GITHUB_RUN_NUMBER}" \
+            --notes "APK được tạo tự động từ GitHub Actions. Bản cài debug ký bằng debug key của runner. SHA-256 đi kèm để kiểm tra file." \
+            --prerelease
