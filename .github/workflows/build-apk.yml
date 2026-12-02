@@ -27,9 +27,6 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      # GitHub-hosted Ubuntu images already include the Android SDK.
-      # Do not use android-actions/setup-android here: its default "tools"
-      # package is obsolete and causes sdkmanager to exit with code 1.
       - name: Locate preinstalled Android SDK
         shell: bash
         run: |
@@ -46,7 +43,9 @@ jobs:
       - name: Install Android SDK components
         shell: bash
         run: |
-          set -euo pipefail
+          # Do not enable pipefail here: sdkmanager may close stdin as soon
+          # as all license prompts are answered, which makes "yes" report EPIPE.
+          set -eu
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
