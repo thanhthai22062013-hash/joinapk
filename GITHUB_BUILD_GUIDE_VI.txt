@@ -1,0 +1,52 @@
+ROBLOXJOINER MOBILE - BUILD APK TỰ ĐỘNG BẰNG GITHUB ACTIONS
+===========================================================
+
+MỤC TIÊU
+- Bạn không cần cài Android Studio, Java hay Gradle trên điện thoại/máy tính.
+- GitHub Actions sẽ biên dịch project thành RobloxJoiner.apk.
+- Workflow kiểm tra parser, cấu trúc APK, chữ ký APK và đúng application ID.
+- Sau khi build thành công, workflow tạo một GitHub Release có file APK tải trực tiếp (không phải ZIP đổi đuôi).
+
+CẦN CÓ
+- Một tài khoản GitHub.
+- Project RobloxJoiner_Android đã giải nén.
+- Repository phải cho phép Actions chạy và GITHUB_TOKEN có quyền ghi Contents (workflow đã khai báo quyền này).
+
+CÁCH LÀM
+1. Đăng nhập GitHub và tạo repository mới, ví dụ: RobloxJoinerMobile.
+2. Giải nén RobloxJoiner_Android_GitHubBuild.zip trên thiết bị.
+3. Đưa TOÀN BỘ NỘI DUNG bên trong thư mục RobloxJoiner_Android lên thư mục gốc của repository.
+   QUAN TRỌNG: giữ nguyên thư mục ẩn .github/workflows và file build-apk.yml bên trong.
+   Không upload thư mục cha RobloxJoiner_Android như một thư mục lồng vào repository; các file settings.gradle.kts, build.gradle.kts, app/ và .github/ phải nằm ngay ở gốc repository.
+4. Commit các file lên nhánh main (hoặc master).
+5. Mở tab Actions của repository. Chọn workflow “Build RobloxJoiner APK”. Nếu workflow chưa tự chạy sau commit, chọn Run workflow.
+6. Mở lần chạy mới nhất. Chờ đến khi tất cả bước có dấu xanh.
+7. Mở tab Releases của repository. Chọn release mới nhất có tên “RobloxJoiner Mobile build ...”.
+8. Trong Assets, tải đúng file RobloxJoiner.apk. Đây là APK thật đã được Android build tools đóng gói và apksigner xác minh.
+
+NẾU KHÔNG THẤY TAB ACTIONS / WORKFLOW
+- Vào Settings > Actions > General.
+- Cho phép Actions trong repository, lưu thay đổi.
+- Quay lại Actions và chạy workflow.
+
+SAU KHI TẢI APK
+- Android có thể hỏi cho phép cài ứng dụng từ nguồn này; chỉ bật quyền cho trình duyệt hoặc trình quản lý tệp mà bạn dùng để cài.
+- APK là bản debug để cài thử, không phải bản phát hành Play Store.
+- Giữ file SHA-256 đi kèm để đối chiếu khi cần.
+
+GIỚI HẠN CỦA ỨNG DỤNG
+- Ứng dụng chỉ kiểm tra định dạng link và chuyển deep link sang đúng package đã chọn.
+- Roblox QT package: com.roblox.client
+- Roblox VNG package: com.roblox.client.vnggames
+- Ứng dụng không thể vượt quyền Private Server, block người chơi, link hết hạn, giới hạn tài khoản, hoặc sự cố mạng/Roblox.
+- Nếu một bản Roblox không nhận deep link share_links trên thiết bị cụ thể, ứng dụng sẽ báo không mở được; build thành công không đồng nghĩa Roblox server đã chấp nhận tài khoản.
+- Không nhập mật khẩu, cookie hoặc mã xác thực vào RobloxJoiner.
+
+CẤU HÌNH BUILD
+- Android Gradle Plugin: 8.6.1
+- Gradle: 8.7
+- JDK: 17
+- compileSdk: 35
+- minSdk: 23 (Android 6.0)
+- targetSdk: 34
+- applicationId: com.robloxjoiner.mobile

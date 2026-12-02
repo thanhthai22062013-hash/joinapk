@@ -1,0 +1,26 @@
+ROBLOXJOINER MOBILE 1.0.1 - BUILD PACKAGE REPORT
+================================================
+
+DA KIEM TRA TRONG MOI TRUONG HIEN TAI:
+- ServerLinkParser.java bien dich voi javac -Xlint:all -Werror (khong con warning).
+- 10/10 bai test parser link pass.
+- Tat ca file XML trong Android project parse thanh cong.
+- GitHub Actions workflow YAML parse thanh cong va co job build.
+- Workflow duoc cau hinh dung JDK 17 + Gradle 8.7 + Android SDK 35.
+- Workflow build app-debug.apk, kiem tra APK ZIP, package ID va chu ky bang apksigner.
+- Workflow upload artifact va tao GitHub Release kem RobloxJoiner.apk de tai truc tiep.
+
+CHUA THE KIEM TRA TU MAY NAY:
+- Chua chay duoc GitHub Actions trong repository cua nguoi dung vi khong co quyen truy cap tai khoan GitHub cua nguoi dung.
+- Chua build APK truc tiep tai moi truong nay vi khong co Android SDK/Gradle va khong co mang de tai bo cong cu.
+- Chua chay app tren dien thoai that; phai thu QT va VNG tren may co cai cac ban tuong ung.
+
+KHI GITHUB ACTIONS CHAY:
+- Neu build loi, xem tab Actions > build log. APK se chi duoc tao/release khi tat ca buoc build va verify thanh cong.
+- Khi thanh cong, mo Releases va tai asset RobloxJoiner.apk.
+- Asset APK la file APK debug duoc Gradle tao va apksigner xac minh, khong phai file ZIP doi ten.
+
+GIOI HAN SAN PHAM:
+- Build thanh cong khong dam bao server Roblox chap nhan tai khoan.
+- App khong the bo qua quyen Private Server, block, link het han, server dong hoac loi mang.
+- Neu client Roblox cu the khong nhan deep link share_links thi can kiem thu tren may that va dieu chinh theo ket qua.
