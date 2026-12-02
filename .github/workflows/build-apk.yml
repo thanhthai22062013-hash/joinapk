@@ -43,11 +43,12 @@ jobs:
       - name: Install Android SDK components
         shell: bash
         run: |
-          # Do not enable pipefail here: sdkmanager may close stdin as soon
-          # as all license prompts are answered, which makes "yes" report EPIPE.
-          set -eu
+          set -euo pipefail
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          # Feed license answers from a regular file, not a pipe (sdkmanager
+          # exits early after accepting licenses and would cause yes to get EPIPE).
+          yes > "$RUNNER_TEMP/android-sdk-licenses.txt"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses < "$RUNNER_TEMP/android-sdk-licenses.txt"
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Gradle 8.7
