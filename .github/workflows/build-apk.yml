@@ -40,16 +40,14 @@ jobs:
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
           "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --version
 
-      - name: Install Android SDK components
+      - name: Check Android SDK components
         shell: bash
         run: |
           set -euo pipefail
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          # Feed license answers from a regular file, not a pipe (sdkmanager
-          # exits early after accepting licenses and would cause yes to get EPIPE).
-          yes > "$RUNNER_TEMP/android-sdk-licenses.txt"
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses < "$RUNNER_TEMP/android-sdk-licenses.txt"
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/aapt"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          echo "Android SDK 35 and Build Tools 35.0.0 are available."
 
       - name: Install Gradle 8.7
         uses: gradle/actions/setup-gradle@v6
